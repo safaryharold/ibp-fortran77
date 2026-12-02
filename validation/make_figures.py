@@ -2,9 +2,13 @@
 """
 make_figures.py -- Regenerate the IBP climatology figures from the model.
 
-Reproduces the main figures of the paper directly from the independent
-Python reference (ibp_reference.py), which reads the same
-ibp_coefficients.txt as the Fortran port:
+Figure 2 is plotted directly from the density table in ibp_coefficients.txt.
+Figures 3-6 are computed by the FORTRAN 77 batch program
+(../ibp_model_f77/pbbatch, build it first with make); for each one the
+script also prints the largest difference from the independent Python
+reference (ibp_reference.py). If pbbatch is not built, the Python
+reference is used instead and a warning is printed. Figure 7 compares the
+two directly.
 
   figure2_density.png   : monthly longitudinal density phi_month(lon),
                           histogram + smooth curve, one panel per month.
@@ -84,9 +88,56 @@ def _finish(ax, xlabel=None, ylabel=None, minor=True):
     ax.tick_params(which="minor", length=3)
 
 
+PBBATCH = os.path.normpath(os.path.join(HERE, "..", "ibp_model_f77", "pbbatch"))
+HAVE_FORTRAN = os.path.isfile(PBBATCH) and os.access(PBBATCH, os.X_OK)
+if not HAVE_FORTRAN:
+    print("WARNING: pbbatch not built; Figures 3-7 fall back to the Python reference")
+
+
+def fortran_eval(rows):
+    """Evaluate (doy, lon, f107, lt) rows with the Fortran batch program.
+    Returns an array of probabilities in the same order."""
+    rows = list(rows)
+    if not HAVE_FORTRAN:
+        return np.array([M.probability(int(d), float(lo), float(f), float(t))
+                         for d, lo, f, t in rows])
+    run = os.path.join(OUT, "_fortran_run"); shutil.rmtree(run, ignore_errors=True)
+    os.makedirs(run)
+    shutil.copy(PBBATCH, run)
+    shutil.copy(os.path.join(HERE, "ibp_coefficients.txt"), run)
+    with open(os.path.join(run, "batch_inputs.txt"), "w") as fh:
+        fh.write("DOY Lon F107 LT\n")
+        for d, lo, f, t in rows:
+            fh.write(f"{int(d)} {float(lo):.4f} {float(f):.4f} {float(t):.6f}\n")
+    subprocess.run(["./pbbatch"], cwd=run, stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, check=True)
+    vals = []
+    with open(os.path.join(run, "loopresults.txt")) as fh:
+        for ln in fh:
+            p = ln.split()
+            if len(p) >= 6:
+                try: int(p[0])
+                except ValueError: continue
+                vals.append(float(p[-1]))
+    shutil.rmtree(run, ignore_errors=True)
+    if len(vals) != len(rows):
+        raise RuntimeError(f"pbbatch returned {len(vals)} values for {len(rows)} inputs")
+    return np.array(vals)
+
+
+def check(name, rows, fort):
+    """Print the largest Fortran - Python difference for a figure."""
+    if HAVE_FORTRAN:
+        py = np.array([M.probability(int(d), float(lo), float(f), float(t))
+                       for d, lo, f, t in rows])
+        print(f"  {name}: {len(rows)} Fortran evaluations, max |Fortran - Python| = "
+              f"{np.abs(fort - py).max():.1e}")
+
+
 def grid_lon_lt(doy, f107):
-    return np.array([[M.probability(int(doy), float(lo), f107, float(lt % 24))
-                      for lo in LONS] for lt in LTS])
+    rows = [(doy, lo, f107, lt % 24) for lt in LTS for lo in LONS]
+    z = fortran_eval(rows); check(f"Fig. 3 DOY {doy}", rows, z)
+    return z.reshape(len(LTS), len(LONS))
 
 
 # ============================ Figure 2 ============================
@@ -141,7 +192,8 @@ def figure4():
                ("Pacific sector (180°W)", 180, "-.", "tab:red")]
     fig, ax = plt.subplots(figsize=(12.5, 7.5), constrained_layout=True)
     for lbl, lon, ls, c in sectors:
-        y = [M.probability(355, lon, 150.0, float(lt % 24)) for lt in LTS]
+        rows = [(355, lon, 150.0, lt % 24) for lt in LTS]
+        y = fortran_eval(rows); check(f"Fig. 4 lon {lon}", rows, y)
         ax.plot(LTS - 18, y, ls=ls, color=c, lw=2.6, label=lbl)
     ax.set_xticks(range(0, 13, 2))
     ax.set_xticklabels(["18", "20", "22", "00", "02", "04", "06"])
@@ -154,8 +206,9 @@ def figure4():
 # ============================ Figure 5 ============================
 def figure5():
     doys = np.arange(1, 366, 2)
-    Z = np.array([[M.probability(int(d), -70.0, 150.0, float(lt % 24))
-                   for d in doys] for lt in LTS])
+    rows = [(d, -70.0, 150.0, lt % 24) for lt in LTS for d in doys]
+    Z = fortran_eval(rows); check("Fig. 5", rows, Z)
+    Z = Z.reshape(len(LTS), len(doys))
     vmax = float(np.ceil(Z.max() * 10) / 10)
     fig, ax = plt.subplots(figsize=(13, 6.5), constrained_layout=True)
     cf = ax.contourf(doys, LTS - 18, Z, levels=np.linspace(0, vmax, 17),
@@ -179,8 +232,9 @@ def figure6():
                              constrained_layout=True)
     for ax, (lbl, f107) in zip(axes.ravel(),
                                [("(a)", 80.0), ("(b)", 120.0), ("(c)", 160.0), ("(d)", 200.0)]):
-        Z = np.array([[np.mean([M.probability(mid[mi], float(lo), f107, float(lt % 24))
-                                for lt in lts]) for lo in LONS] for mi in range(12)])
+        rows = [(mid[mi], lo, f107, lt % 24) for mi in range(12) for lo in LONS for lt in lts]
+        z = fortran_eval(rows); check(f"Fig. 6 F10.7 {int(f107)}", rows, z)
+        Z = z.reshape(12, len(LONS), len(lts)).mean(axis=2)
         cf = ax.contourf(LONS, months, Z, levels=lv, cmap=PROB_CMAP, extend="max")
         ax.set_title(f"{lbl} F10.7 = {int(f107)} sfu")
         ax.set_yticks(months); ax.set_yticklabels(MONTHS); ax.grid(False)

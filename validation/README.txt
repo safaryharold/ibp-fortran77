@@ -29,18 +29,23 @@ REFERENCE IMPLEMENTATION AND CROSS-VALIDATION
   both the official model and the Fortran port to the ERF77 level above.
 
 FIGURE REGENERATION
-  make_figures.py    Regenerates the climatology figures directly from
-                     ibp_reference.py:
+  make_figures.py    Regenerates Figures 2-7 of the paper:
+                        figures/figure2_density.png   (density table, plotted
+                                                       directly from the file)
                         figures/figure3_seasonal.png  (4 seasons, F10.7=150)
                         figures/figure4_sectors.png   (4 sectors, Dec, F10.7=150)
                         figures/figure5_doy_lt.png     (70 W, F10.7=150)
                         figures/figure6_monthly.png    (monthly mean, F10.7=80..200)
                         figures/figure7_crossval.png   (Python vs Fortran + difference)
+                     Figures 3-6 are computed by the FORTRAN 77 batch program
+                     ../ibp_model_f77/pbbatch (build it first with make). For
+                     each figure the script also evaluates ibp_reference.py
+                     and prints the largest Fortran - Python difference
+                     (at most 1.5e-06 over about 260,000 inputs). If pbbatch
+                     is not built, the Python reference is used instead and a
+                     warning is printed.
                      Each figure is also written as a vector .pdf (embedded fonts)
                      next to the .png.
-                     figure7 runs ../ibp_model_f77/pbbatch for the Fortran panel if
-                     that binary has been built (otherwise it falls back to the Python
-                     reference and the difference panel is zero by construction).
                      Requires numpy + matplotlib (seaborn optional, used for styling).
                      Run:  python make_figures.py
   make_figure1.py    Draws the model data-flow diagram (Figure 1) as vector
@@ -82,6 +87,22 @@ COMPARISON WITH THE OFFICIAL PYTHON PACKAGE
                        ibp_coefficients.txt format read by the Fortran code.
                        Use it to run a newer IBP release without recompiling,
                        then pass the same CDF to compare_official.py.
+
+SPEED BENCHMARK
+  ibp_bench.f          Calls IBP_PROBABILITY N times (default 10^7) over a
+                       spread of inputs and prints the CPU time per call.
+                       Build:  (cd ../ibp_single_model_share && make libibp.a)
+                               gfortran -std=legacy -O2 ibp_bench.f \
+                                 -L../ibp_single_model_share -libp -o ibp_bench
+                       Run:    echo 10000000 | ./ibp_bench
+  bench_official.py    Times the official ibpmodel 2.0.2 code, vectorised
+                       (10^6 inputs in one call) and one point per call.
+                       Run:    python bench_official.py
+  Paper values (Intel Core i7-1068NG7, 2.3 GHz, one core, gfortran 14.2 -O2,
+  Python 3.13, NumPy 2.1, median of three runs):
+     Fortran library        0.23 us per call
+     official, vectorised   0.50 us per input
+     official, per point    116 us per call
 
 REQUIREMENTS
   compare_504.py  : Python 3 standard library only.
