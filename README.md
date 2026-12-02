@@ -1,5 +1,7 @@
 # IBP model — FORTRAN 77 implementation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24748263.svg)](https://doi.org/10.5281/zenodo.24748263)
+
 A portable, dependency-free, fixed-form FORTRAN 77 implementation of the **Ionospheric Bubble
 Probability (IBP) model** of Stolle et al. (2024, *Space Weather* 22,
 e2023SW003809), which gives the probability of post-sunset equatorial plasma
