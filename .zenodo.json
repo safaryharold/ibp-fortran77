@@ -1,0 +1,18 @@
+{
+  "title": "IBP model: a dependency-free FORTRAN 77 implementation of the Ionospheric Bubble Probability model",
+  "upload_type": "software",
+  "description": "<p>A portable, dependency-free, fixed-form FORTRAN 77 implementation of the Ionospheric Bubble Probability (IBP) model of Stolle et al. (2024), giving the probability of post-sunset equatorial plasma depletions as a function of day of year, longitude, local time and F10.7, using the official IBP v2.0.2 coefficients. The probability is evaluated analytically through the error function, and it agrees with the official IBP v2.0.2 Python package to within 2.2&times;10<sup>-6</sup>. The model is included as a subroutine in the International Reference Ionosphere, IRI-2026, as its plasma-bubble occurrence probability output. The package contains a callable library, standalone and batch programs, the coefficient file and validation scripts.</p>",
+  "creators": [
+    {
+      "name": "Safary, Harold",
+      "affiliation": "Rhodes University; Kenya Space Agency",
+      "orcid": "0009-0004-1037-1435"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": ["ionosphere", "plasma bubbles", "equatorial plasma depletions", "IBP", "IRI-2026", "FORTRAN 77", "space weather"],
+  "related_identifiers": [
+    {"identifier": "10.1029/2023SW003809", "relation": "isDerivedFrom", "resource_type": "publication-article", "scheme": "doi"}
+  ]
+}

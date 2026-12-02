@@ -12,6 +12,8 @@ type: software
 authors:
   - given-names: Harold
     family-names: Safary
+    affiliation: "Rhodes University; Kenya Space Agency"
+    orcid: "https://orcid.org/0009-0004-1037-1435"
 version: "1.0.0"
 date-released: "2026-11-24"
 license: MIT
