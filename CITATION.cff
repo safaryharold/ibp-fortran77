@@ -15,7 +15,7 @@ authors:
     affiliation: "Rhodes University; Kenya Space Agency"
     orcid: "https://orcid.org/0009-0004-1037-1435"
 version: "1.0.0"
-date-released: "2026-11-24"
+date-released: "2026-12-02"
 license: MIT
 repository-code: "https://github.com/safaryharold/ibp-fortran77"
 keywords:
