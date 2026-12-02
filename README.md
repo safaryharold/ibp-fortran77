@@ -1,6 +1,6 @@
 # IBP model — FORTRAN 77 implementation
 
-A portable, fixed-form FORTRAN 77 implementation of the **Ionospheric Bubble
+A portable, dependency-free, fixed-form FORTRAN 77 implementation of the **Ionospheric Bubble
 Probability (IBP) model** of Stolle et al. (2024, *Space Weather* 22,
 e2023SW003809), which gives the probability of post-sunset equatorial plasma
 depletions as a function of day of year, longitude, local time and F10.7.
@@ -17,6 +17,10 @@ depletions as a function of day of year, longitude, local time and F10.7.
 > **International Reference Ionosphere, IRI-2026** (released 28 Sep 2026) as
 > the plasma-bubble occurrence probability output. See
 > [Using IBP inside IRI-2026](#using-ibp-inside-iri-2026) below.
+
+> **Paper (in preparation for *Advances in Space Research*):** *A dependency-free FORTRAN 77
+> version of the Ionospheric Bubble Probability (IBP) model for IRI and other Fortran
+> frameworks.*
 
 ## Contents
 

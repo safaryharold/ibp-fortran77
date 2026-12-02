@@ -6,6 +6,8 @@ abstract: >-
   Probability (IBP) model of Stolle et al. (2024), giving the probability of
   post-sunset equatorial plasma depletions as a function of day of year,
   longitude, local time and F10.7, using the official IBP v2.0.2 coefficients.
+  Dependency-free; included as a subroutine in the International Reference
+  Ionosphere, IRI-2026, as its plasma-bubble occurrence probability output.
 type: software
 authors:
   - given-names: Harold
