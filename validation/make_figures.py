@@ -147,17 +147,19 @@ def figure2():
     nbin, bw = 30, 12                                # 30 bars of 12 deg
     edges = np.arange(-180, 181, bw)
     bc = (edges[:-1] + edges[1:]) / 2
-    fig, axes = plt.subplots(3, 4, figsize=(20, 12), constrained_layout=True)
+    fig, axes = plt.subplots(3, 4, figsize=(20, 12), sharey=True,
+                             constrained_layout=True)   # common y scale
     for m, ax in enumerate(axes.ravel(), start=1):
         dens = np.array([M.phi_month(float(x), m) for x in lon1])
         ax.plot(lon1, dens, color=ACCENT, linewidth=2.4, zorder=3)
         ax.fill_between(lon1, dens, color=ACCENT, alpha=0.12, zorder=2)
         ax.set_title(MONTHS[m-1])
         ax.set_xlim(-180, 180); ax.set_xticks(np.arange(-180, 181, 90))
-        ax.set_ylim(bottom=0)
         _finish(ax,
                 xlabel="Longitude (deg.)" if m > 8 else None,
                 ylabel=r"$\phi_{month}(lon)$" if m % 4 == 1 else None)
+    top = max(M.phi_month(float(x), m) for m in range(1, 13) for x in lon1)
+    axes[0, 0].set_ylim(0, 1.05 * top)               # same scale in all panels
     _save(fig, "figure2_density"); plt.close(fig)
 
 
@@ -235,7 +237,12 @@ def figure6():
         rows = [(mid[mi], lo, f107, lt % 24) for mi in range(12) for lo in LONS for lt in lts]
         z = fortran_eval(rows); check(f"Fig. 6 F10.7 {int(f107)}", rows, z)
         Z = z.reshape(12, len(LONS), len(lts)).mean(axis=2)
-        cf = ax.contourf(LONS, months, Z, levels=lv, cmap=PROB_CMAP, extend="max")
+        # One band per month: the values are mid-month values and the model's
+        # monthly tables are constant within a month, so no interpolation
+        # between months (contourf would smooth across the month boundaries).
+        cf = ax.pcolormesh(LONS, months, Z, cmap=PROB_CMAP,
+                           norm=mpl.colors.BoundaryNorm(lv, plt.get_cmap(PROB_CMAP).N, extend="max"),
+                           shading="nearest")
         ax.set_title(f"{lbl} F10.7 = {int(f107)} sfu")
         ax.set_yticks(months); ax.set_yticklabels(MONTHS); ax.grid(False)
         ax.set_xticks(np.arange(-180, 181, 60))
