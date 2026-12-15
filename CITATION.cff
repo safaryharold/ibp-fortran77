@@ -14,7 +14,7 @@ authors:
     family-names: Safary
     affiliation: "Rhodes University; Kenya Space Agency"
     orcid: "https://orcid.org/0009-0004-1037-1435"
-version: "1.0.0"
+version: "1.0.1"
 doi: "10.5281/zenodo.24748263"
 identifiers:
   - type: doi
@@ -23,7 +23,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24748265"
     description: "Version 1.0.0"
-date-released: "2026-12-02"
+date-released: "2026-12-15"
 license: MIT
 repository-code: "https://github.com/safaryharold/ibp-fortran77"
 keywords:
